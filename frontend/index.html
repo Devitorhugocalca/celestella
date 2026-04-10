@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Celestella Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="crt-layer" id="crt-overlay"></div>
+<div id="toast-notification" class="celestella-toast"><i class="fas fa-info-circle"></i> <span id="toast-msg">Mensagem</span></div>
+
+<div id="modal-confirm" class="modal-overlay"><div class="modal-box"><div class="modal-close" onclick="closeConfirmModal()">X</div><h3 style="color:var(--term-accent);">CONFIRMAR</h3><p id="confirm-msg" style="color:#ddd;">...</p><div style="display:flex;justify-content:center;gap:20px;margin-top:20px;"><button class="btn-action" style="background:transparent;border:1px solid #ff0055;color:#ff0055;width:auto;" onclick="closeConfirmModal()">CANCELAR</button><button class="btn-action" style="background:transparent;border:1px solid #00ff00;color:#00ff00;width:auto;" onclick="executeConfirm()">CONFIRMAR</button></div></div></div>
+
+<div id="modal-alert" class="modal-overlay">
+    <div class="modal-box" style="border-color: #fff;">
+        <h3 id="alert-title" style="color: #fff; text-align: center;">AVISO</h3>
+        <div id="alert-msg" style="color: #ccc; text-align: center; margin-top: 15px;">...</div>
+        <button class="alert-modal-btn" onclick="closeAlertModal()">OK</button>
+    </div>
+</div>
+
+<div id="modal-arena" class="modal-overlay">
+    <div class="modal-box" style="max-width: 700px; border-color: var(--error-color);">
+        <div class="modal-close" onclick="closeArena()">X</div>
+        <h3 style="color:var(--error-color); text-align:center; animation: blink 1s infinite;">⚠ SYSTEM BREACH ⚠</h3>
+        <div class="arena-stage">
+            <div class="fighter-card"><div class="fighter-img" id="arena-p1-img" style="display:flex;align-items:center;justify-content:center;overflow:hidden;"></div><div class="fighter-name" id="arena-p1-name">VOCÊ</div><div class="fighter-power">ATK: <span id="arena-p1-power">0</span></div></div>
+            <div class="arena-vs">VS</div>
+            <div class="fighter-card"><div class="fighter-img" id="arena-p2-img" style="display:flex;align-items:center;justify-content:center;overflow:hidden;"></div><div class="fighter-name" id="arena-p2-name">ALVO</div><div class="fighter-power">DEF: <span id="arena-p2-power">???</span></div></div>
+        </div>
+        <div class="arena-log-box" id="arena-log"><div style="color:#666;">Inicializando protocolo de invasão...</div></div>
+        <div id="arena-result" style="display:none; text-align:center; margin-top:20px;">
+            <h2 id="arena-outcome-title">VITÓRIA</h2>
+            <p id="arena-outcome-desc" style="color:#ddd;">Dados roubados.</p>
+            <button class="btn-action" onclick="closeArena()">FECHAR CONEXÃO</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-login" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-close" onclick="closeLoginModal()">X</div>
+        <h3 id="auth-title" style="color:var(--term-accent); margin-bottom:10px;">IDENTIFICAÇÃO</h3>
+        <div class="input-group"><label>CODINOME</label><input type="text" id="reg-name" placeholder="Agente..."></div>
+        <div id="group-email-container">
+            <div class="input-group"><label>EMAIL</label><div style="display:flex;gap:10px;"><input type="email" id="reg-email" style="flex-grow:1;"><button class="btn-action" style="margin-top:0;width:auto;padding:10px;background:transparent;border:1px solid var(--term-accent);color:var(--term-accent);" onclick="sendVerificationCode()"><i class="fas fa-paper-plane"></i></button></div></div>
+            <div class="input-group" id="group-code" style="display:none;"><label style="color:var(--gold-color);">CÓDIGO</label><input type="text" id="reg-code" maxlength="6" style="border-color:var(--gold-color);text-align:center;"></div>
+        </div>
+        <div class="input-group"><label>SENHA</label><input type="password" id="reg-pass" placeholder="***" onkeyup="checkPass(this.value)"></div>
+        <div id="pass-reqs" style="margin-bottom:15px;text-align:left;display:none;">
+            <div id="req-len" class="req-item"><i class="fas fa-circle" style="font-size:0.5rem;"></i> 8+ Caracteres</div>
+            <div id="req-num" class="req-item"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Pelo menos 1 Número</div>
+            <div id="req-upper" class="req-item"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Letra Maiúscula</div>
+            <div id="req-spec" class="req-item"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Caractere Especial (@#$%)</div>
+        </div>
+        <button id="btn-register-submit" class="btn-action btn-locked" onclick="performAuth()">[ ACESSAR ]</button>
+        <div style="display:flex; justify-content:space-between; margin-top:15px; font-size:0.8rem;">
+            <div class="toggle-auth" onclick="toggleAuthMode()" style="color:#888;cursor:pointer;"><span id="toggle-msg-text">Novo? </span> <span style="color:var(--term-accent);font-weight:bold;" id="toggle-action-text">CRIAR CONTA</span></div>
+            <div id="forgot-pass-link" onclick="toggleResetMode()" style="color:#ff6600; cursor:pointer; font-weight:bold; transition:0.3s;">RECUPERAR SENHA?</div>
+        </div> </div> </div>
+
+<div id="modal-inventory" class="modal-overlay"><div class="modal-box"><div class="modal-close" onclick="closeInventory()">X</div><h3 style="color:#fff;"><i class="fas fa-box-open"></i> CAIXA DE INSÍGNIAS</h3><div style="text-align:center;font-size:0.8rem;color:#888;margin-bottom:10px;">Selecione para equipar no SLOT <span id="target-slot-display"></span></div><div style="display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0;max-height:400px;overflow-y:auto;" id="inventory-grid-content"></div><button class="btn-action" onclick="closeInventory(); switchView('store', document.getElementById('menu-store-btn'));" style="border-color:var(--gold-color) !important; color:var(--gold-color) !important;">IR PARA LOJA</button></div></div>
+<div id="modal-inspect-profile" class="modal-overlay"><div class="modal-box" style="border-color:var(--term-color);"><div class="modal-close" onclick="closeInspect()">X</div><h3 style="color:var(--term-color);">DOSSIÊ DO AGENTE</h3><div id="inspect-content" style="margin-top:20px;"><div class="inspect-header"><div class="inspect-avatar" id="inspect-img"></div><div style="font-size:1.2rem;font-weight:bold;color:#fff;" id="inspect-name">UNKNOWN</div><div style="color:#666;font-size:0.8rem;" id="inspect-tag">#0000</div><div style="margin-top:5px;font-size:0.8rem;color:var(--gold-color);" id="inspect-clan"></div></div><div style="background:rgba(255,255,255,0.05);padding:10px;border-radius:4px;margin-bottom:15px;"><div style="font-size:0.7rem;color:#888;">BIO:</div><div style="color:#ddd;font-size:0.9rem;font-style:italic;" id="inspect-bio">...</div></div><div style="margin-bottom:15px;"><div style="font-size:0.7rem;color:#888;text-align:center;">INSÍGNIAS IDENTIFICADAS</div><div class="inspect-badges" id="inspect-badges-container"></div></div><div><div style="font-size:0.7rem;color:#888;text-align:center;">CAPACIDADE DE COMBATE</div><div class="inspect-stats"><div class="inspect-stat-item"><span>LVL</span> <span style="color:#fff;font-weight:bold;" id="inspect-lvl">0</span></div><div class="inspect-stat-item"><span>CLASSE</span> <span style="color:var(--term-accent);font-weight:bold;" id="inspect-class">-</span></div><div class="inspect-stat-item"><span>STR</span> <span style="color:#fff;" id="inspect-str">0</span></div><div class="inspect-stat-item"><span>AGI</span> <span style="color:#fff;" id="inspect-agi">0</span></div><div class="inspect-stat-item"><span>INT</span> <span style="color:#fff;" id="inspect-int">0</span></div><div class="inspect-stat-item"><span>TEC</span> <span style="color:#fff;" id="inspect-tec">0</span></div></div></div></div></div></div>
+<div id="modal-clan" class="modal-overlay"><div class="modal-box"><div class="modal-close" onclick="closeClanModal()">X</div><h3 style="color:var(--gold-color);">CLÃ</h3><div style="margin-top:20px;text-align:left;"><label style="font-size:0.7rem;color:#888;">NOME:</label><input type="text" id="clan-name-input" maxlength="22" style="width:100%;background:#111;border:1px solid #333;color:#fff;padding:5px;"><div style="display:flex;gap:10px;justify-content:center;margin-top:10px;" id="clan-icon-options"></div></div><button class="btn-action" style="margin-top:10px;border:1px solid var(--gold-color);background:transparent;color:var(--gold-color);" onclick="createClan()">FUNDAR (500$)</button></div></div>
+
+<div id="screen-dashboard">
+    <div class="dash-header"><div class="dash-logo">CELESTELLA <span style="color:var(--term-color)">// WEB</span></div><div class="dash-status">● ONLINE</div></div>
+    
+    <aside class="panel" id="sidebar-menu">
+        <ul class="menu-list">
+            <li class="menu-item active" onclick="switchView('feed', this)"><i class="fas fa-satellite-dish"></i> <span>Feed</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('profile', this)" style="display:none"><i class="fas fa-id-card"></i> <span>Perfil</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('pve', this)" style="display:none; color:#ff9900;"><i class="fas fa-dungeon"></i> <span>Caçada</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('connections', this)" style="display:none"><i class="fas fa-network-wired"></i> <span>Rede</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('missions', this)" style="display:none"><i class="fas fa-scroll"></i> <span>Missões</span></li>
+            <li class="menu-item restricted-menu" id="menu-store-btn" onclick="switchView('store', this)" style="display:none; color:var(--gold-color);"><i class="fas fa-shopping-cart"></i> <span>Mercado</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('ranking', this)" style="display:none"><i class="fas fa-trophy"></i> <span>Ranking</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('arena', this)" style="display:none; color:var(--error-color);"><i class="fas fa-biohazard"></i> <span>Arena (PvP)</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('minigames', this)" style="display:none; color:#00ff41;"><i class="fas fa-gamepad"></i> <span>Arcade</span></li>
+            <li class="menu-item restricted-menu admin-menu" onclick="switchView('admin', this)" style="display:none; color:var(--error-color);"><i class="fas fa-crown"></i> <span>Game Master</span></li>
+            <li class="menu-item restricted-menu" onclick="switchView('config', this)" style="display:none"><i class="fas fa-cogs"></i> <span>Config</span></li>
+        </ul>
+    </aside>
+
+    <nav class="mobile-nav restricted-menu" style="display:none;">
+        <div class="mobile-nav-item active" onclick="switchView('feed', this)"><i class="fas fa-satellite-dish"></i><span>Feed</span></div>
+        <div class="mobile-nav-item" onclick="switchView('profile', this)"><i class="fas fa-user-circle"></i><span>Perfil</span></div>
+        <div class="mobile-nav-item" onclick="switchView('pve', this)" style="color:#ff9900;"><i class="fas fa-dungeon"></i><span>Caça</span></div>
+        <div class="mobile-nav-item" id="mobile-store-btn" onclick="switchView('store', this)" style="color:var(--gold-color);"><i class="fas fa-shopping-cart"></i><span>Mercado</span></div>
+        <div class="mobile-nav-item" onclick="switchView('arena', this)" style="color:var(--error-color);"><i class="fas fa-biohazard"></i><span>PvP</span></div>
+        <div class="mobile-nav-item" onclick="switchView('minigames', this)" style="color:#00ff41;"><i class="fas fa-gamepad"></i><span>Arcade</span></div>
+        <div class="mobile-nav-item admin-menu" onclick="switchView('admin', this)" style="display:none; color:var(--error-color);"><i class="fas fa-crown"></i><span>GM</span></div>
+    </nav>
+
+    <aside class="panel profile-center" id="sidebar-profile">
+        <div class="profile-pic-container">
+            <div class="profile-pic" id="profile-img-display" style="background-color:#222; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                <i class="fas fa-user-secret" style="font-size:3rem;color:#555;" id="default-profile-icon"></i>
+            </div>
+        </div>
+        <div style="font-size:1.2rem;font-weight:bold;color:#fff;" id="profile-display-name">UNKNOWN</div>
+        <div style="color:#666;font-size:0.8rem;margin-top:2px;" id="profile-tag">OFFLINE</div>
+        <div id="sidebar-clan-display" style="display:none;margin-top:5px;color:var(--gold-color);font-weight:bold;"><i class="fas fa-users"></i> <span id="sidebar-clan-text"></span></div>
+        <div id="login-area" style="margin-top:15px;width:100%;"><button class="btn-action" style="background:transparent;border:1px dashed var(--term-accent);color:var(--term-accent);" onclick="openLoginModal()">INICIAR SESSÃO</button></div>
+        <div id="user-stats-area" style="display:none;width:100%;margin-top:15px;">
+            <div style="color:var(--gold-color);border:1px solid #444;padding:5px;display:inline-block;"><i class="fas fa-gem"></i> <span id="frag-count">0</span></div>
+            <div id="sidebar-badges-container"></div>
+            <div class="level-container">
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#aaa;margin-bottom:3px;"><span>LVL <span id="sidebar-level">1</span></span><span>XP</span></div>
+                <div class="level-bar-bg"><div class="level-bar-fill"></div></div>
+                <div class="xp-tooltip" id="xp-tooltip-display">0 / 1000</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="panel" id="main-content-panel">
+        
+        <div id="view-admin" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--error-color);">>> TERMINAL GAME MASTER</div>
+            <div class="panel" style="border-color:var(--error-color); background:rgba(255,0,85,0.05);">
+                <h3 style="color:var(--error-color);">MODO DEUS</h3>
+                <p style="font-size:0.8rem; color:#ccc;">Bem-vindo, Mestre de Jogo. Os comandos abaixo alteram diretamente o banco de dados.</p>
+                <div class="input-group" style="margin-top:20px;">
+                    <label style="color:var(--gold-color);">ALVO (CODINOME)</label>
+                    <input type="text" id="admin-target" placeholder="Nome exato do jogador..." style="border-color:var(--gold-color);">
+                </div>
+                <div class="input-group" style="margin-top:10px;">
+                    <label style="color:var(--term-accent);">QUANTIDADE (FRAGS / XP)</label>
+                    <input type="number" id="admin-amount" placeholder="Ex: 5000" style="border-color:var(--term-accent);">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:20px;">
+                    <button class="btn-action" style="border-color:var(--term-accent); color:var(--term-accent);" onclick="sendAdminAction('add_frag')">INJETAR FRAGS</button>
+                    <button class="btn-action" style="border-color:#00ff41; color:#00ff41;" onclick="sendAdminAction('add_xp')">INJETAR XP</button>
+                    <button class="btn-action" style="grid-column: span 2; border-color:var(--error-color); background:var(--error-color); color:#fff;" onclick="sendAdminAction('ban_user')">BANIR E APAGAR CONTA</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-feed" class="view-section active-view">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--term-accent);">>> TRANSMISSÕES</div>
+            <div class="post-creator-box">
+                <div class="post-input-area">
+                    <div class="feed-creator-avatar" id="feed-creator-img-display" style="background-color:#222; display:flex; align-items:center; justify-content:center; overflow:hidden;"><i class="fas fa-user" style="color:#666;"></i></div>
+                    <textarea id="new-post-text" class="post-textarea" placeholder="O que você está pensando, agente?"></textarea>
+                </div>
+                <input type="file" id="feed-file-upload" hidden accept="image/png, image/jpeg, image/gif">
+                <div id="media-preview-container" class="file-preview-area">
+                    <img id="media-preview-img" class="preview-img">
+                    <span class="remove-file-btn" onclick="clearFileUpload()">[ Remover Anexo ]</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                    <div class="attachment-bar" style="border:none;margin:0;padding:0;display:flex;gap:15px;align-items:center;">
+                        <div class="attach-btn" onclick="triggerFileUpload()" title="Anexar Imagem/GIF"><i class="fas fa-image"></i></div>
+                        <div class="attach-btn" onclick="toggleBountyInput()" title="Criar Cartaz de Procurado" style="color:#ff6600;"><i class="fas fa-skull-crossbones"></i></div>
+                    </div>
+                    <button class="btn-action" style="width:auto;padding:5px 20px;margin:0;" onclick="publishPost()">ENVIAR</button>
+                </div>
+                
+                <div id="bounty-input-container" class="bounty-input-area" style="display:none;">
+                    <div style="font-size:0.7rem; color:#ff6600; margin-bottom:5px;">RECOMPENSA DO CONTRATO (FRAGS):</div>
+                    <input type="number" id="bounty-amount-input" placeholder="Ex: 500" style="background:#111; border:1px solid #ff6600; color:#ff6600; padding:8px; width:150px; text-align:center; font-weight:bold;">
+                    <div style="font-size:0.6rem; color:#888; margin-top:5px;">*O valor será retido. Se você vencer o caçador, ganha o dobro de volta.</div>
+                </div>
+
+            </div>
+            <div id="feed-container"></div>
+        </div>
+
+        <div id="view-store" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--gold-color);">>> MERCADO NEGRO</div>
+            
+            <div style="text-align:center;font-size:0.8rem;color:#888;margin-bottom:15px; background: rgba(255,215,0,0.05); padding: 10px; border: 1px dashed var(--gold-color); border-radius: 4px;">
+                SALDO DISPONÍVEL: <span id="store-frag-display" style="color:#fff;font-weight:bold;font-size:1.1rem;">0</span> FRAGS
+            </div>
+            
+            <div class="data-cache-box" id="data-cache-container">
+                <div class="data-cache-info">
+                    <div class="data-cache-title"><i class="fas fa-box-open"></i> DATA CACHE ENCRIPTADO</div>
+                    <div class="data-cache-desc">Descodifique pacotes de dados para ganhar Insígnias ou Materiais Raros.</div>
+                </div>
+                <button class="btn-cache" id="btn-open-lootbox" onclick="openLootbox()"><i class="fas fa-unlock"></i> ABRIR (400$)</button>
+            </div>
+
+            <div class="store-categories">
+                <button class="store-cat-btn active" onclick="filterStore('all', this)">TODOS</button>
+                <button class="store-cat-btn" onclick="filterStore('role', this)">CARGOS</button>
+                <button class="store-cat-btn" onclick="filterStore('game', this)">JOGOS</button>
+                <button class="store-cat-btn" onclick="filterStore('rpg', this)">COMBATE</button>
+                <button class="store-cat-btn" onclick="filterStore('badge', this)"><i class="fas fa-crown"></i> PREMIUM</button>
+            </div>
+
+            <div class="store-grid" id="store-grid-content"></div>
+        </div>
+
+        <div id="view-pve" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:#ff9900;">>> BASE DE OPERAÇÕES</div>
+            
+            <div class="pve-tabs">
+                <button class="pve-tab-btn active" id="btn-pve-hub" onclick="switchPveTab('hub', this)"><i class="fas fa-shield-alt"></i> ARSENAL</button>
+                <button class="pve-tab-btn" id="btn-pve-forge" onclick="switchPveTab('forge', this)"><i class="fas fa-hammer"></i> FORJA (CRAFTING)</button>
+                <button class="pve-tab-btn" id="btn-pve-hunt" onclick="switchPveTab('hunt', this)"><i class="fas fa-crosshairs"></i> DEEP DIVE (CAÇADA)</button>
+            </div>
+
+            <div id="pve-tab-hub">
+                <div style="display:flex; justify-content:space-around; background:rgba(255,153,0,0.05); border:1px solid #ff9900; padding:15px; border-radius:8px; margin-bottom:20px;">
+                    <div style="text-align:center;"><div style="font-size:0.7rem; color:#ff9900;">PODER DE ATAQUE</div><div style="font-size:1.5rem; color:#fff;" id="hub-atk">0</div></div>
+                    <div style="text-align:center;"><div style="font-size:0.7rem; color:#ff9900;">DEFESA TOTAL</div><div style="font-size:1.5rem; color:#fff;" id="hub-def">0</div></div>
+                    <div style="text-align:center;"><div style="font-size:0.7rem; color:#ff9900;">HP MÁXIMO</div><div style="font-size:1.5rem; color:#fff;" id="hub-hp">0</div></div>
+                </div>
+
+                <div class="paper-doll-container">
+                    <div class="doll-column">
+                        <div class="equip-slot" id="slot-head" onclick="openEquipSelector('head')" title="Cabeça"><i class="fas fa-hard-hat"></i></div>
+                        <div class="equip-slot" id="slot-body" onclick="openEquipSelector('body')" title="Tronco"><i class="fas fa-tshirt"></i></div>
+                        <div class="equip-slot" id="slot-legs" onclick="openEquipSelector('legs')" title="Pernas"><i class="fas fa-socks"></i></div>
+                    </div>
+                    <div class="doll-column" style="justify-content: center;">
+                        <div class="equip-slot" id="slot-mainHand" onclick="openEquipSelector('mainHand')" title="Mão Direita (Arma)" style="width:70px; height:70px; border-color:var(--error-color);"><i class="fas fa-khanda"></i></div>
+                    </div>
+                    <div class="doll-column">
+                        <div class="equip-slot" id="slot-hands" onclick="openEquipSelector('hands')" title="Luvas"><i class="fas fa-mitten"></i></div>
+                        <div class="equip-slot" id="slot-feet" onclick="openEquipSelector('feet')" title="Botas"><i class="fas fa-shoe-prints"></i></div>
+                        <div class="equip-slot" id="slot-offHand" onclick="openEquipSelector('offHand')" title="Mão Esquerda (Escudo)"><i class="fas fa-shield-alt"></i></div>
+                    </div>
+                </div>
+
+                <div id="equip-selection-area" style="background: rgba(0,0,0,0.8); border:1px solid #333; padding: 15px; border-radius:8px; display: none; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #444; padding-bottom:10px;">
+                        <span style="color:#aaa; font-size:0.8rem;">SELECIONANDO: <span id="equip-target-slot" style="color:var(--term-accent); font-weight:bold;">-</span></span>
+                        <button class="btn-action" style="width:auto; margin:0; padding:5px 15px; border-color:#888; color:#888;" onclick="closeEquipSelector()">FECHAR</button>
+                    </div>
+                    <div id="equip-list-content" class="equip-list" style="display:block; margin-top:10px;"></div>
+                </div>
+
+                <div style="color:var(--term-accent); margin-top:30px; margin-bottom:10px; border-bottom:1px dashed #333; padding-bottom:5px;">>> MOCHILA (ITENS RECOLHIDOS)</div>
+                <div id="backpack-grid" class="backpack-container"></div>
+                
+                <div style="color:var(--gold-color); margin-top:30px; margin-bottom:10px; border-bottom:1px dashed #333; padding-bottom:5px;">>> COMPONENTES EXTRAÍDOS</div>
+                <div id="materials-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;"></div>
+            </div>
+
+            <div id="pve-tab-forge" style="display:none; padding:10px;">
+                <div class="forge-sub-tabs">
+                    <button class="forge-sub-btn active" id="btn-sub-craft" onclick="switchForgeSubTab('craft')">CRIAR EQUIPAMENTO</button>
+                    <button class="forge-sub-btn upgrade-mode" id="btn-sub-upgrade" onclick="switchForgeSubTab('upgrade')">APRIMORAR (+)</button>
+                </div>
+                
+                <div id="forge-craft-section">
+                    <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--term-accent);">>> BLUEPRINTS DE FORJA</div>
+                    <div id="forge-list-container" style="display: flex; flex-direction: column; gap: 15px;"></div>
+                </div>
+                
+                <div id="forge-upgrade-section" style="display:none;">
+                    <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--gold-color);">>> ESTAÇÃO DE APRIMORAMENTO</div>
+                    <div id="forge-upgrade-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+            </div>
+
+            <div id="pve-tab-hunt" style="display:none;">
+                <div id="pve-search-screen" style="text-align:center; padding:40px;">
+                    <i class="fas fa-radar" style="font-size:4rem; color:#333; margin-bottom:20px; animation: pulse 2s infinite;"></i>
+                    <h3 style="color:#fff;">VARREDURA DE SETOR</h3>
+                    <p style="color:#888; font-size:0.8rem; margin-bottom:30px;">Entre na rede e corra o risco. Se morrer, perde tudo que coletou.</p>
+                    <button class="btn-action" style="max-width:200px; margin:0 auto;" onclick="startHunt()">INICIAR DEEP DIVE</button>
+                </div>
+            
+                <div id="pve-run-screen" style="display:none;">
+                    <div class="run-header-info">
+                        <div style="color:#fff; font-weight:bold;">CAMADA <span id="run-depth-display" style="color:var(--term-accent); font-size:1.2rem;">1</span></div>
+                        <div class="temp-loot-box" id="run-loot-display"></div>
+                    </div>
+
+                    <div id="pve-path-selection" style="display:none;">
+                        <h4 style="text-align:center; color:#fff; margin-bottom:15px; font-size:0.9rem;">RADAR DETECTOU DOIS SINAIS:</h4>
+                        <div style="display:flex; gap:15px;" id="paths-container"></div>
+                        <button class="btn-extract" onclick="extractRun()"><i class="fas fa-helicopter"></i> ABORTAR E EXTRAIR LOOT (SEGURO)</button>
+                    </div>
+
+                    <div id="pve-room-screen" style="display:none;">
+                        <div class="battle-stage" style="background: linear-gradient(180deg, #111 0%, #050505 100%); border:1px solid #333; border-radius:8px; padding:20px; position:relative; height:220px; margin-bottom:15px;">
+                            <div style="position:absolute; top:10px; right:10px; text-align:right;" id="enemy-ui-wrapper">
+                                <div style="color:#ff5555; font-weight:bold;" id="battle-enemy-name">ALVO</div>
+                                <div class="hp-bar-bg" style="width:120px; height:6px; background:#333; display:inline-block;">
+                                    <div id="battle-enemy-hp-bar" style="width:100%; height:100%; background:#ff5555; transition:width 0.3s;"></div>
+                                </div>
+                            </div>
+                            <div id="battle-enemy-sprite" style="position:absolute; top:50px; right:40px; font-size:4rem; color:#ff5555;"></div>
+                            <div style="position:absolute; bottom:10px; left:10px;">
+                                <div style="color:#00f7ff; font-weight:bold;" id="battle-player-name">VOCÊ</div>
+                                <div class="hp-bar-bg" style="width:120px; height:6px; background:#333;">
+                                    <div id="battle-player-hp-bar" style="width:100%; height:100%; background:#00f7ff; transition:width 0.3s;"></div>
+                                </div>
+                                <div style="font-size:0.7rem; color:#fff; margin-top:2px;">HP: <span id="battle-player-hp-text">100/100</span></div>
+                            </div>
+                            <div id="battle-player-sprite" style="position:absolute; bottom:40px; left:40px; font-size:3rem; color:#00f7ff; transform: scaleX(-1);"><i class="fas fa-user-astronaut"></i></div>
+                        </div>
+                        <div id="battle-log-console" style="height:100px; background:rgba(0,0,0,0.8); border:1px solid #444; padding:10px; overflow-y:auto; font-family:'Courier New'; font-size:0.75rem; color:#ddd; margin-bottom:15px;"></div>
+                        <div id="pve-dynamic-actions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-arena" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--error-color);">>> ZONA DE COMBATE (X1)</div>
+            
+            <div class="arena-invite-box">
+                <div style="color:#fff; font-weight:bold; margin-bottom:10px;">NOVA CONEXÃO HOSTIL</div>
+                <div class="friend-search-box" style="margin-bottom:0; background:transparent; padding:0; border:none;">
+                    <input type="text" id="arena-target-name" placeholder="Nome do Alvo" style="width:50%;background:#111;border:1px solid #444;color:#fff;padding:8px;">
+                    <input type="text" id="arena-target-tag" placeholder="Tag (#0000)" style="width:30%;background:#111;border:1px solid #444;color:#fff;padding:8px;">
+                    <button class="btn-action" style="width:20%;margin:0;padding:0;background:var(--error-color);color:#fff;border:none;font-weight:bold;" onclick="sendDuelInvite()">DESAFIAR</button>
+                </div>
+                <div style="font-size:0.7rem; color:#666; margin-top:5px;">Custo: 50 Frags. O alvo deve aceitar o desafio.</div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <div style="font-size:0.8rem;color:var(--gold-color);margin-bottom:10px;border-bottom:1px solid #333;">SINAIS DE INTRUSÃO (DESAFIOS):</div>
+                <div id="arena-requests-area">
+                    <div style="text-align:center;color:#666;font-size:0.8rem;padding:20px;">Nenhum desafio pendente.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-minigames" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:#00ff41;">>> HOLOGAME ARCADE</div>
+            
+            <div class="nav-tabs" style="margin-bottom: 20px;">
+                <button class="nav-tab-btn active" id="tab-mini-crash" onclick="switchMinigameTab('crash')"><i class="fas fa-chart-line"></i> DATA CRASH</button>
+                <button class="nav-tab-btn unlocked" id="tab-mini-draw" onclick="switchMinigameTab('draw')"><i class="fas fa-crosshairs"></i> QUICK DRAW</button>
+                <button class="nav-tab-btn unlocked" id="tab-mini-run" onclick="switchMinigameTab('run')"><i class="fas fa-rocket"></i> SPACE RUN</button>
+                <button class="nav-tab-btn unlocked" id="tab-mini-memory" onclick="switchMinigameTab('memory')"><i class="fas fa-microchip"></i> MATRIX</button>
+            </div>
+
+            <div id="minigame-crash" class="minigame-tab-content">
+                <div class="minigame-container">
+                    <div class="crash-history" id="crash-history"></div>
+                    <div class="crash-screen">
+                        <div class="crash-number" id="crash-display">1.00x</div>
+                        <div class="crash-status" id="crash-status">AGUARDANDO...</div>
+                    </div>
+                    <div class="crash-controls">
+                        <div class="input-group" style="margin:0; width:150px;">
+                            <input type="number" id="crash-bet-input" placeholder="Aposta" value="100" style="text-align:center; color:#fff; border-color:#00ff41;">
+                        </div>
+                        <button class="btn-action" id="btn-crash-action" onclick="startCrashGame()" style="margin:0; width:auto; border-color:#00ff41 !important; color:#00ff41 !important;">INICIAR MINERAÇÃO</button>
+                    </div>
+                    <div style="margin-top:10px; font-size:0.7rem; color:#666;">*Multiplique seus Frags ou perca tudo se o sistema CRASHAR.</div>
+                </div>
+            </div>
+
+            <div id="minigame-draw" class="minigame-tab-content" style="display:none;">
+                <div class="draw-container" id="draw-arena">
+                    <div class="draw-signal" id="draw-status-text">PREPARE-SE</div>
+                    <button class="btn-fire disabled" id="btn-draw-fire" onclick="fireQuickDraw()">ATIRAR!</button>
+                </div>
+                <div style="text-align:center;">
+                    <button class="btn-action" style="max-width:200px; margin:0 auto; border-color:#ff6600; color:#ff6600;" onclick="startQuickDraw()">INICIAR DUELO</button>
+                    <div class="draw-stats" id="draw-result-text">Habilidade Pura. Ganhe XP extra.</div>
+                </div>
+            </div>
+
+            <div id="minigame-run" class="minigame-tab-content" style="display:none;">
+                <div class="runner-container">
+                    <div class="runner-score-display">SCORE: <span id="runner-score">0</span></div>
+                    <canvas id="runner-canvas"></canvas>
+                    <div class="runner-overlay" id="runner-overlay">
+                        <h3 style="color:var(--term-accent); margin-bottom:10px;">FUGA PELO CINTURÃO</h3>
+                        <p style="color:#ccc; font-size:0.8rem; margin-bottom:20px; text-align:center;">Clique na tela para pular.<br>Sobreviva aos asteróides para ganhar XP.</p>
+                        <button class="btn-action" style="max-width:200px; margin:0;" onclick="startSpaceRun()">PILOTAR NAVE</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="minigame-memory" class="minigame-tab-content" style="display:none;">
+                <div class="memory-hud">
+                    <div style="color:var(--term-accent); font-weight:bold;">TEMPO: <span id="memory-timer">30</span>s</div>
+                    <div style="color:var(--gold-color); font-weight:bold;">TENTATIVAS: <span id="memory-flips">0</span></div>
+                </div>
+                <div style="text-align:center;" id="memory-start-screen">
+                    <button class="btn-action" style="max-width:200px; margin:0 auto;" onclick="startMemoryMatrix()">INICIAR HACK</button>
+                    <div style="font-size:0.75rem; color:#666; margin-top:10px;">Combine os dados antes que a segurança rastreie você.</div>
+                </div>
+                <div class="memory-grid" id="memory-board" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div id="view-profile" class="view-section">
+            <div id="class-selection-screen" style="display:block;text-align:center;"><i class="fas fa-dragon" style="font-size:3rem;color:var(--term-accent);"></i><h2 style="color:#fff;">SELECIONE CLASSE</h2>
+                <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;align-items:center;">
+                    <button id="btn-prev" class="btn-action" style="width:auto;background:transparent;border:1px solid #444;" onclick="prevClassPage()"><</button>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;" id="class-cards-area"></div>
+                    <button id="btn-next" class="btn-action" style="width:auto;background:transparent;border:1px solid #444;" onclick="nextClassPage()">></button>
+                </div>
+            </div>
+            
+            <div id="profile-sheet-content" class="hologram-dossier" style="display:none;">
+                <div class="dossier-header">
+                    <span style="color:var(--term-accent); font-weight:bold; font-size:1.1rem;"><i class="fas fa-satellite"></i> DOSSIÊ ATIVO</span>
+                    <span id="class-display" style="color:var(--gold-color); font-weight:bold; text-align:right;"></span>
+                </div>
+                
+                <div class="points-display-box">
+                    PONTOS DE MELHORIA: <span id="attr-points-val" style="color:#fff;">0</span>
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <div class="stat-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="color:#ddd;font-weight:bold;"><i class="fas fa-dumbbell" style="color:#888;width:20px;"></i> FORÇA</span><div style="display:flex;align-items:center;"><span id="val-str" style="font-size:1.2rem;color:#fff;">0</span><div class="stat-plus-btn" onclick="upgradeStat('str')">+</div></div></div><div class="level-bar-bg" style="height:4px;"><div class="level-bar-fill" id="bar-str"></div></div></div>
+                    <div class="stat-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="color:#ddd;font-weight:bold;"><i class="fas fa-wind" style="color:#888;width:20px;"></i> AGILIDADE</span><div style="display:flex;align-items:center;"><span id="val-agi" style="font-size:1.2rem;color:#fff;">0</span><div class="stat-plus-btn" onclick="upgradeStat('agi')">+</div></div></div><div class="level-bar-bg" style="height:4px;"><div class="level-bar-fill" id="bar-agi"></div></div></div>
+                    <div class="stat-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="color:#ddd;font-weight:bold;"><i class="fas fa-brain" style="color:#888;width:20px;"></i> INTELIGÊNCIA</span><div style="display:flex;align-items:center;"><span id="val-int" style="font-size:1.2rem;color:#fff;">0</span><div class="stat-plus-btn" onclick="upgradeStat('int')">+</div></div></div><div class="level-bar-bg" style="height:4px;"><div class="level-bar-fill" id="bar-int"></div></div></div>
+                    <div class="stat-row"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="color:#ddd;font-weight:bold;"><i class="fas fa-microchip" style="color:#888;width:20px;"></i> TECNOLOGIA</span><div style="display:flex;align-items:center;"><span id="val-tec" style="font-size:1.2rem;color:#fff;">0</span><div class="stat-plus-btn" onclick="upgradeStat('tec')">+</div></div></div><div class="level-bar-bg" style="height:4px;"><div class="level-bar-fill" id="bar-tec"></div></div></div>
+                </div>
+                
+                <div>
+                    <div style="font-size:0.75rem;color:var(--term-color);margin-bottom:5px;"><i class="fas fa-pen-nib"></i> REGISTRO PESSOAL (BIO)</div>
+                    <textarea id="profile-bio-input" class="bio-textarea" placeholder="História do agente..." style="width:100%;height:80px;background:rgba(0,0,0,0.5);border:1px solid #333;color:#fff;padding:10px;border-radius:4px;resize:none;"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:25px; border-top:1px dashed #333; padding-top:15px;">
+                    <div style="color:var(--term-color);"><i class="fas fa-medal"></i> INSÍGNIAS DE EXIBIÇÃO</div>
+                    <div style="font-size:0.7rem; color:#666;">Visíveis na Rede</div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:10px;" id="badges-grid"></div>
+
+                <button id="btn-save-profile" class="btn-action" onclick="saveProfileData()" style="width:100%;margin-top:25px;border-color:var(--term-accent);color:var(--term-accent);">[ SINCRONIZAR DADOS ]</button>
+            </div>
+        </div>
+
+        <div id="view-ranking" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--term-accent);">>> PANTEÃO GLOBAL</div>
+            <div class="nav-tabs">
+                <button class="nav-tab-btn active" id="tab-rank-users" onclick="switchRankingTab('users')"><i class="fas fa-user-astronaut"></i> TOP AGENTES</button>
+                <button class="nav-tab-btn unlocked" id="tab-rank-clans" onclick="switchRankingTab('clans')"><i class="fas fa-users"></i> TOP CLÃS</button>
+            </div>
+            <div id="ranking-container">
+                <div style="text-align:center;color:#666;padding:20px;">Carregando dados da rede...</div>
+            </div>
+        </div>
+
+        <div id="view-connections" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--term-accent);">>> REDE NEURAL</div>
+            <div class="nav-tabs">
+                <button class="nav-tab-btn active" id="tab-net-guild" onclick="switchNetworkTab('guild')"><i class="fas fa-users"></i> GUILDA</button>
+                <button class="nav-tab-btn unlocked" id="tab-net-agents" onclick="switchNetworkTab('agents')"><i class="fas fa-user-plus"></i> AGENTES</button>
+            </div>
+            <div id="network-guild-container">
+                <div id="clan-create-header">
+                    <div class="clan-landing-box">
+                        <div class="clan-landing-title"><i class="fas fa-network-wired"></i> TERMINAL DE GUILDAS</div>
+                        <div class="clan-landing-desc">
+                            Forje alianças, compartilhe recursos e domine os rankings globais da Holonet. Uma Guilda oferece chat encriptado, ranqueamento exclusivo e suporte tático.
+                        </div>
+                        <button class="btn-create-clan" onclick="openClanModal()"><i class="fas fa-plus"></i> FUNDAR GUILDA (500 Frags)</button>
+                    </div>
+                    <div id="invites-received-area" style="margin-top:20px;"></div>
+                </div>
+                <div id="clan-dashboard-ui" style="display:none;">
+                    <div class="rpg-header" style="margin-bottom:10px;">GUILDA</div>
+                    <div style="display:flex;gap:15px;align-items:center;margin-bottom:20px;"><div style="font-size:2.5rem;color:var(--gold-color);" id="my-clan-icon"></div><div><div style="font-size:1.2rem;font-weight:bold;color:#fff;" id="my-clan-name"></div><div style="color:var(--gold-color);font-size:0.8rem;" id="my-clan-tag"></div></div></div>
+                    <div class="rpg-header" style="color:var(--term-accent);">CHAT</div><div class="clan-chat-box" id="clan-chat-box"></div>
+                    <div style="display:flex;gap:10px;"><input type="text" id="chat-msg-input" style="flex-grow:1;background:#111;border:1px solid #444;color:#fff;padding:8px;" placeholder="Msg..."><button class="btn-action" style="margin:0;width:auto;padding:0 15px;" onclick="sendClanMessage()"><i class="fas fa-paper-plane"></i></button></div>
+                    <div style="margin-top:20px;"><div style="font-size:0.8rem;color:#888;">CONVIDAR:</div><div style="display:flex;gap:10px;"><input type="text" id="invite-username" style="flex-grow:1;background:#111;border:1px solid #444;color:#fff;padding:5px;"><button class="btn-action" style="margin:0;width:auto;padding:0 15px;border:1px solid var(--term-color);color:var(--term-color);background:transparent;" onclick="inviteUser()">OK</button></div></div>
+                </div>
+            </div>
+            <div id="network-agents-container" style="display:none;">
+                <div style="margin-bottom:20px;">
+                    <div style="font-size:0.8rem;color:#888;margin-bottom:5px;">BUSCAR AGENTE:</div>
+                    <div class="friend-search-box">
+                        <input type="text" id="search-friend-name" placeholder="Nome" style="width:50%;background:#111;border:1px solid #444;color:#fff;padding:8px;">
+                        <input type="text" id="search-friend-tag" placeholder="Tag (#...)" style="width:30%;background:#111;border:1px solid #444;color:#fff;padding:8px;">
+                        <button class="btn-action" style="width:20%;margin:0;padding:0;background:var(--term-accent);color:#000;border:none;font-weight:bold;" onclick="sendFriendRequest()">ADD</button>
+                    </div>
+                </div>
+                <div style="margin-bottom:20px;">
+                    <div style="font-size:0.8rem;color:var(--gold-color);margin-bottom:10px;border-bottom:1px solid #333;">SOLICITAÇÕES:</div>
+                    <div id="friend-requests-area"><div style="text-align:center;color:#666;font-size:0.8rem;">Nenhuma solicitação.</div></div>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem;color:var(--term-color);margin-bottom:10px;border-bottom:1px solid #333;">ALIADOS:</div>
+                    <div id="friend-list-area"><div style="text-align:center;color:#666;font-size:0.8rem;">Nenhum aliado conectado.</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-missions" class="view-section">
+            <div style="border-bottom:1px solid #333;margin-bottom:20px;color:var(--term-accent);">>> MISSÕES</div>
+            <div class="mission-tabs">
+                <button class="mission-tab-btn active" onclick="switchMissionTab('tutorial', this)">TUTORIAL</button>
+                <button class="mission-tab-btn locked" id="tab-daily" onclick="switchMissionTab('daily', this)"><i class="fas fa-lock"></i> DIÁRIAS</button>
+                <button class="mission-tab-btn locked" id="tab-weekly" onclick="switchMissionTab('weekly', this)"><i class="fas fa-lock"></i> SEMANAIS</button>
+                <button class="mission-tab-btn locked" id="tab-class" onclick="switchMissionTab('class', this)"><i class="fas fa-lock"></i> CLASSE</button>
+            </div>
+            <div id="missions-list-container"></div>
+        </div>
+
+        <div id="view-config" class="view-section">
+            <div class="config-group">
+                <div class="config-title">IDENTIDADE</div>
+                <div class="config-upload-area">
+                    <div class="config-preview-img" id="config-preview-img"><i class="fas fa-user"></i></div>
+                    <input type="file" id="config-pic-upload" hidden accept="image/png, image/jpeg, image/gif">
+                    <button class="btn-action" style="width:auto;margin:0;" onclick="document.getElementById('config-pic-upload').click()">ESCOLHER FOTO</button>
+                </div>
+            </div>
+            <div class="config-group">
+                <div class="config-title">AUDIO & VIDEO</div>
+                <div style="margin-bottom:15px;">
+                    <div style="font-size:0.7rem;color:#888;margin-bottom:5px;">VOLUME MASTER</div>
+                    <input type="range" min="0" max="100" value="50" class="volume-slider" oninput="updateVolume(this.value)">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                    <span style="font-size:0.7rem;color:#888;">CRT EFFECT</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked onchange="toggleCRT(this.checked)">
+                        <span class="slider-round"></span>
+                    </label>
+                </div>
+                <div style="font-size:0.7rem;color:#888;margin-bottom:5px;">TEMA</div>
+                <div style="display:flex;gap:10px;">
+                    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d966ff,#00f7ff);cursor:pointer;border:2px solid #fff;" onclick="changeTheme('neon',this)"></div>
+                    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#00ff41,#003b00);cursor:pointer;border:2px solid #444;" onclick="changeTheme('matrix',this)"></div>
+                    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff0000,#500000);cursor:pointer;border:2px solid #444;" onclick="changeTheme('sith',this)"></div>
+                </div>
+            </div>
+            <div class="config-group" style="border:none;">
+                <div class="config-title">SISTEMA</div>
+                <button class="btn-action" style="margin-top:0;" onclick="logout()">ENCERRAR SESSÃO</button>
+                <div style="margin-top:20px;padding:15px;border:1px solid var(--error-color);background:rgba(255,0,85,0.05);border-radius:8px;">
+                    <div style="color:var(--error-color);font-weight:bold;margin-bottom:10px;">ZONA DE PERIGO</div>
+                    <button class="btn-action" style="border-color:var(--error-color) !important;color:var(--error-color) !important;" onclick="deleteMyAccount()">DELETAR MINHA CONTA</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/api-core.js"></script>
+<script src="js/database.js"></script>
+<script src="js/app.js"></script>
+<script src="js/rpg-systems.js"></script>
+<script src="js/minigames-arena.js"></script>
+
+</body>
+</html>
